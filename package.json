@@ -1,0 +1,39 @@
+{
+  "name": "strataboard",
+  "version": "0.1.0",
+  "description": "Zero-dependency, local-first hierarchical design language workbench: 3-tier token cascade, L0-L4 surface elevation, modular type with live WCAG audit, and real Chrome CDP DOM measurement.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://ray0907.github.io/strataboard/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ray0907/strataboard.git"
+  },
+  "bin": {
+    "strataboard": "./bin/strataboard.mjs"
+  },
+  "files": [
+    "bin",
+    "web",
+    "skills",
+    "DESIGN.md",
+    "README.zh-TW.md"
+  ],
+  "engines": {
+    "node": ">=18.3"
+  },
+  "scripts": {
+    "test": "node scripts/check.mjs",
+    "lint:design": "npx -y @google/design.md lint DESIGN.md",
+    "serve": "node bin/strataboard.mjs serve"
+  },
+  "keywords": [
+    "design-tokens",
+    "design-system",
+    "design-md",
+    "dtcg",
+    "wcag",
+    "local-first",
+    "agent-skill"
+  ]
+}

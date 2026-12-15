@@ -1,0 +1,271 @@
+@layer stage {
+  /* Live Stage Subtree driven strictly by the Active Board's 3-Tier Cascade */
+  .taste-stage {
+    background-color: var(--stage-bg-canvas);
+    color: var(--stage-fg-primary);
+    border: 1px solid var(--stage-border-subtle);
+    border-radius: var(--stage-radius-panel);
+    padding: clamp(16px, 2.2vw, 24px);
+    min-block-size: 260px;
+    font-family: var(--stage-font-sans);
+    transition: background-color var(--dur-med) var(--ease-out), color var(--dur-med) var(--ease-out), border-color var(--dur-med) var(--ease-out);
+  }
+
+  .stage-window {
+    background-color: var(--stage-bg-surface);
+    border: 1px solid var(--stage-border-subtle);
+    border-radius: var(--stage-radius-panel);
+    overflow: hidden;
+  }
+
+  .stage-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border-block-end: 1px solid var(--stage-border-subtle);
+    background-color: var(--stage-bg-recessed);
+    flex-wrap: wrap;
+  }
+
+  .stage-title {
+    font-size: var(--text-body);
+    font-weight: 600;
+    color: var(--stage-fg-primary);
+  }
+
+  .stage-sub {
+    font-size: var(--text-sm);
+    color: var(--stage-fg-muted);
+  }
+
+  .stage-rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stage-row {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr) 110px 96px;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    border-block-end: 1px solid var(--stage-border-subtle);
+    transition: background-color var(--stage-dur) var(--stage-ease);
+  }
+
+  .stage-row:last-child {
+    border-block-end: 0;
+  }
+
+  .stage-row:hover {
+    background-color: var(--stage-accent-soft);
+  }
+
+  .stage-code {
+    font-family: var(--stage-font-mono);
+    font-size: var(--text-sm);
+    color: var(--stage-fg-muted);
+  }
+
+  .stage-row-title {
+    font-size: var(--text-body);
+    color: var(--stage-fg-primary);
+    font-weight: 500;
+  }
+
+  .stage-owner,
+  .stage-status {
+    font-size: var(--text-sm);
+    color: var(--stage-fg-muted);
+    text-align: end;
+  }
+
+  .stage-status {
+    color: var(--stage-fg-primary);
+    font-weight: 600;
+  }
+
+  /* Interactive Component Sandbox & Brand-New Application Component */
+  .sandbox-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .sandbox-panel {
+    background-color: var(--stage-bg-surface);
+    border: 1px solid var(--stage-border-subtle);
+    border-radius: var(--stage-radius-panel);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .stage-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .stage-btn-primary {
+    min-block-size: 48px;
+    padding-inline: 18px;
+    border: 1px solid var(--stage-accent-primary);
+    border-radius: var(--stage-radius-control);
+    background-color: var(--stage-accent-primary);
+    color: var(--stage-accent-on);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform var(--stage-dur) var(--stage-ease), opacity var(--stage-dur) var(--stage-ease);
+  }
+
+  .stage-btn-primary:hover {
+    opacity: 0.9;
+  }
+
+  .stage-btn-primary:active {
+    transform: translateY(1px);
+  }
+
+  .stage-btn-secondary {
+    min-block-size: 48px;
+    padding-inline: 18px;
+    border: 1px solid var(--stage-border-subtle);
+    border-radius: var(--stage-radius-control);
+    background-color: var(--stage-bg-recessed);
+    color: var(--stage-fg-primary);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color var(--stage-dur) var(--stage-ease), background-color var(--stage-dur) var(--stage-ease);
+  }
+
+  .stage-btn-secondary:hover {
+    border-color: var(--stage-accent-primary);
+  }
+
+  .stage-input {
+    inline-size: 100%;
+    min-block-size: 48px;
+    padding-inline: 12px;
+    border-radius: var(--stage-radius-control);
+    border: 1px solid var(--stage-border-subtle);
+    background-color: var(--stage-bg-recessed);
+    color: var(--stage-fg-primary);
+    font-size: var(--text-body);
+  }
+
+  .stage-metric-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-radius: var(--stage-radius-well);
+    background-color: var(--stage-bg-recessed);
+    border: 1px solid var(--stage-border-subtle);
+  }
+}
+
+@layer utilities {
+  @media (max-width: 1080px) {
+    .workspace {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .section-head {
+      flex-wrap: wrap;
+    }
+
+    .outline-rail {
+      position: static;
+    }
+
+    .strata-nav-list {
+      flex-direction: row;
+      overflow-x: auto;
+      gap: 6px;
+    }
+
+    .strata-link {
+      flex: none;
+      white-space: nowrap;
+      gap: 8px;
+    }
+
+    .cascade-shell {
+      grid-template-columns: 1fr;
+    }
+
+    .cascade-svg {
+      display: none;
+    }
+
+    .elevation-grid,
+    .rules-layout,
+    .dual-lab,
+    .sandbox-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .guardrails-col {
+      padding-inline-start: 0;
+      padding-block-start: var(--space-4);
+      border-inline-start: 0;
+      border-block-start: 1px solid var(--studio-line);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .masthead-inner {
+      align-items: stretch;
+    }
+
+    .masthead-controls {
+      inline-size: 100%;
+      justify-content: space-between;
+    }
+
+    .preset-field {
+      inline-size: 100%;
+    }
+
+    .studio-select {
+      flex: 1;
+      min-inline-size: 0;
+    }
+
+    .stage-row {
+      grid-template-columns: 76px minmax(0, 1fr);
+    }
+
+    .stage-owner,
+    .stage-status {
+      text-align: start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    .motion-runner,
+    .bezier-dot {
+      animation: none !important;
+    }
+
+    .iso-stack.mode-exploded {
+      transform: none;
+    }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
+  }
+}

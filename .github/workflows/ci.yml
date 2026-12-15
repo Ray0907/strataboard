@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Lint DESIGN.md (0 errors, 0 warnings)
+        run: |
+          npx -y @google/design.md lint DESIGN.md | tee lint.json
+          node -e "const s = JSON.parse(require('fs').readFileSync('lint.json', 'utf8')).summary; if (s.errors || s.warnings) { console.error(s); process.exit(1); }"
+
+      - name: Presets (schema + WCAG AA), CLI smoke tests, workbench in headless Chrome
+        run: node scripts/check.mjs
+        env:
+          # Runner Chrome cannot start its sandbox; it only ever loads the local workbench here.
+          STRATABOARD_CHROME_FLAGS: --no-sandbox
+
+      - name: Upload check report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strataboard-check
+          path: .strataboard-check/
+          include-hidden-files: true
