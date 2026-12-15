@@ -17,7 +17,7 @@ Given a live URL, measure it. Never estimate colors, radii or type sizes from me
 npx strataboard measure <url> measured-board.json
 ```
 
-This reads computed styles from the rendered DOM and every `:root` custom property, including those declared inside `@layer`. The result is a board JSON. Its `rawDigest` holds the raw evidence: colors by painted area, ink colors by text length, radii, fonts, type samples, and custom properties.
+This reads computed styles from the rendered DOM and every `:root` custom property, including those declared inside `@layer`. The result is a board JSON. Its `rawDigest` holds the raw evidence: colors by painted area, ink colors by text length, radii, fonts, type samples, and every custom property in `rootVars`. The custom properties are not mapped to tokens; read them and map the ones that matter yourself.
 
 Measured: ground, surface and ink colors, border color, radii, font family, heading and body sizes. Defaults that you must refine by hand: color shares, elevation shadows, layout columns, motion curve. Say which is which when you report.
 
@@ -56,4 +56,4 @@ npx strataboard export measured-board.json --format css --out tokens.css
 npx strataboard export measured-board.json --format dtcg --out tokens.json
 ```
 
-`export` rejects a board whose references do not resolve and prints each problem.
+`export` rejects a board whose references do not resolve and prints each problem. It warns on stderr for each text pairing below WCAG AA; fix those before handing off.

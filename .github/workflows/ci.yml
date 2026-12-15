@@ -28,6 +28,13 @@ jobs:
           # Runner Chrome cannot start its sandbox; it only ever loads the local workbench here.
           STRATABOARD_CHROME_FLAGS: --no-sandbox
 
+      - name: Lighthouse accessibility is 100
+        run: |
+          node bin/strataboard.mjs serve --port 8799 &
+          sleep 1
+          npx -y lighthouse http://127.0.0.1:8799/ --only-categories=accessibility --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=.strataboard-check/lighthouse.json --quiet
+          node -e "const s = JSON.parse(require('fs').readFileSync('.strataboard-check/lighthouse.json', 'utf8')).categories.accessibility.score; console.log('accessibility', s * 100); if (s < 1) process.exit(1);"
+
       - name: Upload check report
         if: always()
         uses: actions/upload-artifact@v4

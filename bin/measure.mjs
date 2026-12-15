@@ -107,12 +107,13 @@ const EXTRACT_SCRIPT = `(() => {
     transitionsTop: sortMap(transitionSet, 3),
     typeSamples: typeSamples.slice(0, 24),
     rootVarCount: Object.keys(rootVars).length,
-    rootVarsSample: Object.fromEntries(Object.entries(rootVars).slice(0, 24))
+    rootVars
   };
 })()`;
 
 // Normalizes the raw digest into a 3-tier board. Colors, radii, fonts and type sizes are
-// measured; shares, elevation shadows, layout columns and motion are defaults to refine by hand.
+// measured; shares, elevation shadows, layout columns, motion and the two small type rows are
+// defaults to refine by hand. The :root custom properties are evidence only, not mapped to tokens.
 export function buildBoard(raw) {
   const ground = raw.bodyBg || '#F7F8FA';
   const surface = raw.bgTop.find(([hex]) => hex !== ground)?.[0] || '#FFFFFF';
@@ -157,7 +158,7 @@ export function buildBoard(raw) {
       `Primary body ink ${inkPrimary} and secondary ${inkMuted}; primary detected family "${primaryFont}".`,
       `Measured corner radii hierarchy: ${rControl}px controls, ${rWell}px wells, ${rPanel}px panels.`,
       `Detected H1 at ${h1.sizePx}px (weight ${h1.weight}), H2 at ${h2.sizePx}px, and body at ${body.sizePx}px.`,
-      `Found ${raw.rootVarCount} custom CSS variables on :root; normalized into the 3-tier cascade.`
+      `Found ${raw.rootVarCount} custom CSS variables on :root; all are kept in rawDigest.rootVars as evidence.`
     ],
     fontSwaps: [
       { source: primaryFont, swap: 'Plus Jakarta Sans', license: 'OFL (Open Fallback)' },

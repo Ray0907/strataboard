@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { navigate, withChromePage } from '../bin/strataboard.mjs';
 import { EXPORTERS, auditContrast, validateBoard } from '../web/core.js';
 import { PRESETS } from '../web/presets.js';
+import { driveWorkbench } from './workbench-drive.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CLI = join(ROOT, 'bin/strataboard.mjs');
@@ -132,6 +133,15 @@ await step('cli: export --out writes the file; invalid board exits 1', () => {
   writeFileSync(bad, JSON.stringify({ name: 'x', tier1: {} }));
   assert.equal(cli('export', bad, '--format', 'css').status, 1);
   assert.equal(cli('serve', bad).status, 1);
+
+  const dim = structuredClone(FIXTURE);
+  dim.tier2.find((t) => t.id === 'fg-muted').ref = dim.tier2.find((t) => t.id === 'bg-surface').ref;
+  const dimPath = join(OUT, 'low-contrast-board.json');
+  writeFileSync(dimPath, JSON.stringify(dim));
+  const warned = cli('export', dimPath, '--format', 'css');
+  assert.equal(warned.status, 0, 'low contrast warns, it does not block');
+  assert.match(warned.stderr, /below WCAG AA/);
+  assert.equal(cli('export', boardPath, '--format', 'css').stderr, '', 'a passing board prints no warning');
 });
 
 /* ---------- 3. CLI: serve ---------- */
@@ -173,6 +183,7 @@ if (useBrowser && !served.error) {
     const board = JSON.parse(readFileSync(measuredPath, 'utf8'));
     assert.deepEqual(validateBoard(board), []);
     assert.ok(board.rawDigest.rootVarCount > 0, 'expected :root custom properties from inside @layer');
+    assert.equal(Object.keys(board.rawDigest.rootVars).length, board.rawDigest.rootVarCount, 'rawDigest keeps every :root custom property');
     assert.equal(board.sourceUrl, served.url);
     return { rootVarCount: board.rawDigest.rootVarCount, ground: board.tier1.colors[0].value };
   });
@@ -193,13 +204,16 @@ if (useBrowser && !served.error) {
   ]) {
     await step(`workbench @ ${view.name}: board auto-loads, no console errors, no horizontal overflow`, async () => {
       const problems = [];
+      const external = [];
       const onEvent = ({ method, params }) => {
+        if (method === 'Network.requestWillBeSent' && !/^(data:|blob:|about:)/.test(params.request.url) && !params.request.url.startsWith(served.url)) external.push(params.request.url);
         if (method === 'Runtime.exceptionThrown') problems.push(params.exceptionDetails.exception?.description || params.exceptionDetails.text);
         if (method === 'Runtime.consoleAPICalled' && params.type === 'error') problems.push(params.args.map((a) => a.value ?? a.description).join(' '));
         if (method === 'Log.entryAdded' && params.entry.level === 'error') problems.push(`${params.entry.text} ${params.entry.url ?? ''}`);
       };
       const page = await withChromePage(async (send, waitFor) => {
         await send('Log.enable');
+        await send('Network.enable');
         await send('Emulation.setDeviceMetricsOverride', { width: view.width, height: view.height, deviceScaleFactor: 2, mobile: view.mobile });
         await navigate(send, waitFor, served.url);
         const res = await send('Runtime.evaluate', {
@@ -214,13 +228,15 @@ if (useBrowser && !served.error) {
             tbParts: document.querySelectorAll('[data-tb-part]').length,
             tokenNodes: document.querySelectorAll('.token-node').length,
             typeRows: document.querySelectorAll('#type-ladder-body tr').length,
-            lowContrast: document.querySelectorAll('.contrast-fail').length
+            lowContrast: document.querySelectorAll('.contrast-fail').length,
+            fontsLoaded: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replaceAll('"', ''))
           })`
         });
         return res.result.value;
       }, { onEvent });
 
       assert.deepEqual(problems, [], 'console errors');
+      assert.deepEqual(external, [], 'the workbench must not request anything off this machine');
       assert.equal(page.innerWidth, view.width);
       assert.ok(page.overflowX <= 0, `horizontal overflow of ${page.overflowX}px`);
       assert.equal(page.title, FIXTURE.name, 'served board should be the active board');
@@ -230,9 +246,57 @@ if (useBrowser && !served.error) {
       assert.equal(page.tokenNodes, PRESETS[0].tier1.colors.length + PRESETS[0].tier2.length + PRESETS[0].tier3.length);
       assert.equal(page.typeRows, PRESETS[0].typography.scales.length);
       assert.equal(page.lowContrast, 0);
+      for (const family of ['Plus Jakarta Sans', 'JetBrains Mono']) assert.ok(page.fontsLoaded.includes(family), `${family} did not load from web/fonts`);
       return page;
     });
   }
+
+  await step('workbench interactions: trace, edit, diff, export, elevation, review, JSON and image import', async () => {
+    const accentRef = FIXTURE.tier2.find((t) => t.id === 'accent-primary').ref;
+    const accentComp = FIXTURE.tier3.find((t) => t.ref === 'accent-primary').id;
+    const imported = { ...structuredClone(FIXTURE), id: 'e2e-import', name: 'Imported E2E Board' };
+
+    const result = await withChromePage(async (send, waitFor) => {
+      await navigate(send, waitFor, served.url);
+      const res = await send('Runtime.evaluate', {
+        returnByValue: true,
+        awaitPromise: true,
+        expression: `(${driveWorkbench})(${JSON.stringify({ accentRef, accentComp, imported })})`
+      });
+      if (res.exceptionDetails) throw new Error(res.exceptionDetails.exception?.description || res.exceptionDetails.text);
+      await navigate(send, waitFor, served.url);
+      const after = await send('Runtime.evaluate', { returnByValue: true, expression: `document.getElementById('review-count-label').textContent` });
+      return { ...res.result.value, reviewCountAfterReload: after.result.value };
+    });
+
+    assert.ok(result.lineage.includes(`--raw-${accentRef}`) && result.lineage.includes('accent-primary') && result.lineage.includes(accentComp), `lineage bar: ${result.lineage}`);
+    assert.ok(result.linked >= 3, 'the traced token lights up one node per tier');
+    assert.equal(result.activePaths, 2, 'two highlighted lineage paths');
+    assert.equal(result.stageAccent, '#123456', 'primitive edit reaches the stage');
+    assert.equal(result.tier2Swatch, 'rgb(18, 52, 86)', 'primitive edit reaches tier 2');
+    assert.equal(result.tier3Swatch, 'rgb(18, 52, 86)', 'primitive edit reaches tier 3');
+    assert.ok(result.diff.includes('-> #123456'), `diff: ${result.diff}`);
+    assert.equal(result.resetHidden, false);
+    assert.equal(result.exportOpen, true);
+    assert.ok(result.exports.css.includes(`--raw-${accentRef}: #123456;`), 'export follows the edit');
+    assert.match(result.exports.designmd, /^---\nversion: alpha\n/);
+    assert.equal(JSON.parse(result.exports.dtcg).primitive.color[accentRef].$value, '#123456');
+    assert.ok(!result.diffAfterReset.includes('#123456'), 'reset clears the diff');
+    assert.notEqual(result.stageAccentAfterReset, '#123456');
+    assert.equal(result.layers, 5, 'L0 to L4');
+    assert.ok(result.planClass.includes('mode-plan') && result.explodedClass.includes('mode-exploded'));
+    assert.equal(result.drawerOpen, true);
+    assert.equal(result.stored['check-fixture'][0].part, 'typography');
+    assert.equal(result.reviewCount, '(1)');
+    assert.ok(result.brief.includes('- [ ] `typography` (Reviewer): Raise the body contrast'), `brief: ${result.brief}`);
+    assert.equal(result.reviewCountAfterReload, '(1)', 'review comments survive a reload');
+    assert.ok(result.importError.includes('nope'), `import error: ${result.importError}`);
+    assert.equal(result.titleAfterImport, 'Imported E2E Board');
+    assert.equal(result.titleAfterImage, 'swatch (Image)');
+    assert.equal(result.imageGround, '#FFFFFF');
+    assert.equal(result.imageAccent, '#FF0000');
+    return result;
+  });
 } else if (!useBrowser) {
   report.steps.push({ name: 'browser steps (measure, workbench)', ok: true, skipped: '--no-browser' });
   console.log('skip  browser steps (--no-browser)');

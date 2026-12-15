@@ -2,13 +2,13 @@
 
 English | [繁體中文](README.zh-TW.md)
 
-A zero-dependency, local-first workbench for design languages that have hierarchy. Strataboard measures a real page with your own Chrome, arranges what it finds along four axes, and exports it as a linted `DESIGN.md`, CSS tokens, or W3C DTCG JSON. Nothing leaves your machine.
+A zero-dependency, local-first workbench for design languages that have hierarchy. Strataboard measures a real page with your own Chrome, arranges what it finds along four axes, and exports it as a linted `DESIGN.md`, CSS tokens, or W3C DTCG JSON. The workbench makes no outside request, and your boards stay on your machine.
 
 The four axes:
 
-1. **Token cascade.** Three tiers: Primitive -> Semantic -> Component. Click any token to trace its lineage; edit a primitive and watch every tier follow.
-2. **Surface elevation.** Five levels, L0 to L4, with concentric radii, shown stacked or exploded.
-3. **Type and contrast.** A modular type scale where every text pairing gets a live WCAG 2.1 AA/AAA verdict.
+1. **Token cascade.** Three tiers: Primitive -> Semantic -> Component. Click any token to trace its lineage; edit a primitive color and watch every tier follow.
+2. **Surface elevation.** Five levels, L0 to L4, each with its own radius and shadow, shown stacked or exploded.
+3. **Type and contrast.** A type scale where every text pairing gets a live WCAG 2.1 AA/AAA verdict.
 4. **Layout, motion, generalization.** Column proportions, the motion curve, and a component the source never had, built from the same tokens.
 
 ## Quick start
@@ -53,17 +53,17 @@ This installs `skills/strataboard/SKILL.md`, which teaches a coding agent the wo
 | --- | --- |
 | `strataboard measure <url> [output.json]` | Loads the URL in local headless Chrome over the DevTools Protocol. Reads computed styles of the rendered DOM and every `:root` custom property, including those inside `@layer`. Writes a board JSON (default `measured-board.json`). |
 | `strataboard serve [board.json] [--port 8791]` | Serves the workbench on `127.0.0.1`. With a board file, the workbench loads it on open from `/__strataboard/board.json`. The file is re-read on each reload. |
-| `strataboard export <board.json> --format css\|designmd\|dtcg [--out <file>]` | Validates the board, then prints or writes the chosen format. |
+| `strataboard export <board.json> --format css\|designmd\|dtcg [--out <file>]` | Validates the board, then prints or writes the chosen format. Warns on stderr for each text pairing below WCAG AA; the export still runs. |
 | `strataboard --help` | Usage. |
 
-`measure` gives you measured ground, surface, ink and border colors, radii, font family, and heading and body sizes. Color shares, elevation shadows, layout columns and the motion curve start as defaults for you to refine. The raw evidence is kept in the board under `rawDigest`.
+`measure` gives you measured ground, surface, ink and border colors, radii, font family, and heading and body sizes. Color shares, elevation shadows, layout columns, the motion curve and the two small type rows (metadata, code) start as defaults for you to refine. It samples the first 1200 rendered elements and picks each role by rule: largest painted area, most text, most saturated. The raw evidence is kept in the board under `rawDigest`, including every `:root` custom property in `rawDigest.rootVars`; those properties are evidence and are not mapped to tokens.
 
 `CHROME_PATH` selects the browser binary. `STRATABOARD_CHROME_FLAGS` adds Chrome flags, for example `--no-sandbox` on CI runners. Use that flag only for pages you trust.
 
 ## Design principles
 
 - **Measured, not guessed.** Values come from local Chrome DevTools Protocol inspection of the rendered DOM, with raw evidence preserved in `rawDigest`.
-- **Enforced hierarchy.** Every board separates Primitive, Semantic, and Component tokens, models five surface elevation levels (L0-L4), and audits every text pairing against WCAG 2.1 AA/AAA.
+- **Enforced hierarchy.** Every board separates Primitive, Semantic, and Component tokens, models five surface elevation levels (L0-L4), and audits every text pairing against WCAG 2.1 AA/AAA. Broken references are rejected; low contrast is flagged, not blocked.
 - **Local-first and self-contained.** Everything runs in the browser or via local Node 18.3+ with zero external dependencies, zero accounts, and zero cloud lock-in.
 - **Standard outputs.** Exports clean `DESIGN.md`, layered `:root` CSS (`@layer tokens`), and W3C DTCG JSON that any developer or coding agent can consume directly.
 
@@ -72,7 +72,7 @@ This installs `skills/strataboard/SKILL.md`, which teaches a coding agent the wo
 ### In v0.1
 
 - The four-axis workbench in `web/`: plain HTML, CSS and ES modules, with 7 curated presets.
-- Live editing of primitives with a v1/v2 diff, and import of a board JSON or a palette sampled from an image in the browser.
+- Live editing of primitive colors with a v1/v2 diff, and import of a board JSON or a palette sampled from an image in the browser.
 - `strataboard measure`, `serve` and `export`.
 - Three exports: Google `DESIGN.md`, 3-tier `@layer tokens` CSS, W3C DTCG JSON.
 - Local review: comments on `data-sb-part` anchors, kept in localStorage, copied out as a Markdown brief.
@@ -110,11 +110,11 @@ npm test                            # presets, CLI, and the workbench in headles
 npm run lint:design                 # DESIGN.md: 0 errors, 0 warnings
 ```
 
-`npm test` runs `scripts/check.mjs` and writes `.strataboard-check/report.json`. It checks that every preset's references resolve and every text pairing meets WCAG AA, smoke-tests each CLI command, measures the served workbench, and loads it at 1440x900 and 390x844 to assert no console errors and no horizontal overflow. Add `--no-browser` to skip the Chrome steps.
+`npm test` runs `scripts/check.mjs` and writes `.strataboard-check/report.json`. It checks that every preset's references resolve and every text pairing meets WCAG AA, smoke-tests each CLI command, measures the served workbench, loads it at 1440x900 and 390x844 to assert no console errors, no horizontal overflow and no request to another host, and then drives it: trace a token, edit a primitive, read the diff and the three exports, switch the elevation view, add a review comment, import a board JSON and an image. CI also runs Lighthouse and fails below accessibility 100. Add `--no-browser` to skip the Chrome steps.
 
 There is nothing to install. `web/core.js` holds the contrast math, the board validator and the exporters, and is shared by the browser and the CLI.
 
-The workbench interface is in Traditional Chinese in v0.1. It loads Plus Jakarta Sans and JetBrains Mono from Google Fonts and falls back to system fonts offline.
+The workbench interface is in Traditional Chinese in v0.1. Plus Jakarta Sans and JetBrains Mono ship in `web/fonts/` as Latin subsets under the OFL; other scripts use system fonts.
 
 ## License
 

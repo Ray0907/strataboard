@@ -6,7 +6,7 @@ import { createServer } from 'node:http';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { EXPORTERS, validateBoard } from '../web/core.js';
+import { EXPORTERS, auditContrast, validateBoard } from '../web/core.js';
 import { findChrome, navigate, withChromePage } from './chrome.mjs';
 import { buildBoard, measureUrl } from './measure.mjs';
 
@@ -29,6 +29,7 @@ Usage:
 
   strataboard export <board.json> --format css|designmd|dtcg [--out <file>]
       Print a board as 3-tier @layer CSS, Google DESIGN.md, or W3C DTCG JSON.
+      Warns on stderr for each text pairing below WCAG AA.
 
   strataboard --help
 
@@ -69,7 +70,11 @@ function exportBoard(positionals, { format, out }) {
   if (!path) throw new UsageError('export needs a board: strataboard export <board.json> --format css|designmd|dtcg');
   const exporter = Object.hasOwn(EXPORTERS, format ?? '') ? EXPORTERS[format] : null;
   if (!exporter) throw new UsageError(`--format must be one of: ${Object.keys(EXPORTERS).join(', ')}`);
-  const text = exporter.generate(loadBoard(path));
+  const board = loadBoard(path);
+  for (const p of auditContrast(board)) {
+    if (p.level === 'fail') console.error(`Warning: ${p.label} (${p.fgRef} on ${p.bgRef}) is ${p.ratio.toFixed(2)}:1, below WCAG AA.`);
+  }
+  const text = exporter.generate(board);
   if (out) {
     writeFileSync(out, text, 'utf8');
     console.error(`Wrote ${out}`);
@@ -83,7 +88,8 @@ const MIME = {
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml'
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2'
 };
 
 function serve(positionals, { port = '8791' }) {
