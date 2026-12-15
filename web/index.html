@@ -1,19 +1,19 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Strataboard | 階層式設計語言工作台</title>
-  <meta name="description" content="本機優先的階層式設計語言工作台 Strataboard：三層 Token 級聯、L0 至 L4 表面深度、模組化字級對比度驗證與 Chrome CDP 真實量測匯入。">
+  <title>Strataboard | Hierarchical design language workbench</title>
+  <meta name="description" content="Strataboard, a local-first workbench for hierarchical design languages: a 3-tier token cascade, L0 to L4 surface elevation, a type scale with a WCAG contrast audit, and real measurements imported from Chrome.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='2' y='18' width='24' height='6' rx='2' fill='%23CFD5E2'/%3E%3Crect x='5' y='11' width='18' height='6' rx='2' fill='%234F5769'/%3E%3Crect x='8' y='4' width='12' height='6' rx='2' fill='%231D4ED8'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <a href="#main-workbench" class="skip-link">跳至主要工作台</a>
+  <a href="#main-workbench" class="skip-link" data-i18n="skip">Skip to main workbench</a>
 
   <header class="masthead" id="masthead">
     <div class="masthead-inner">
-      <a href="#overview" class="brand" aria-label="Strataboard 首頁">
+      <a href="#overview" class="brand" aria-label="Strataboard home" data-i18n-aria="brand.aria">
         <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
           <rect x="2" y="18" width="24" height="6" rx="2" fill="#CFD5E2"/>
           <rect x="5" y="11" width="18" height="6" rx="2" fill="#4F5769"/>
@@ -24,42 +24,43 @@
 
       <div class="masthead-controls">
         <div class="preset-field">
-          <label for="preset-select">風格系統</label>
+          <label for="preset-select" data-i18n="preset.label">Style system</label>
           <select id="preset-select" class="studio-select"></select>
         </div>
 
         <button type="button" class="btn" id="toggle-review-btn" aria-pressed="false">
-          本機審查 <span id="review-count-label">(0)</span>
+          <span data-i18n="nav.review">Local review</span> <span id="review-count-label">(0)</span>
         </button>
 
-        <button type="button" class="btn" id="open-measure-btn">
-          量測 / 匯入
-        </button>
+        <button type="button" class="btn" id="open-measure-btn" data-i18n="nav.measure">Measure / Import</button>
 
-        <button type="button" class="btn btn-primary" id="open-export-btn">
-          匯出規格
-        </button>
+        <button type="button" class="btn btn-primary" id="open-export-btn" data-i18n="nav.export">Export spec</button>
+
+        <select id="lang-select" class="studio-select" aria-label="Language">
+          <option value="en" lang="en">English</option>
+          <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
+        </select>
       </div>
     </div>
   </header>
 
   <div class="workspace">
-    <aside class="outline-rail" aria-label="設計階層導覽">
-      <nav class="strata-nav" aria-label="階層索引">
+    <aside class="outline-rail" aria-label="Design hierarchy navigation" data-i18n-aria="rail.aria">
+      <nav class="strata-nav" aria-label="Hierarchy index" data-i18n-aria="index.aria">
         <ul class="strata-nav-list" id="strata-nav-list">
-          <li><a href="#overview" class="strata-link" aria-current="true"><span>總覽與規則</span><span class="strata-tier-code">S1</span></a></li>
-          <li><a href="#token-cascade" class="strata-link"><span>三層 Token 級聯</span><span class="strata-tier-code">T1-T3</span></a></li>
-          <li><a href="#surface-depth" class="strata-link"><span>表面與深度階層</span><span class="strata-tier-code">L0-L4</span></a></li>
-          <li><a href="#type-hierarchy" class="strata-link"><span>字體與對比階層</span><span class="strata-tier-code">AA/AAA</span></a></li>
-          <li><a href="#layout-motion" class="strata-link"><span>版面比例與動態</span><span class="strata-tier-code">Grid</span></a></li>
-          <li><a href="#component-sandbox" class="strata-link"><span>元件與延伸實作</span><span class="strata-tier-code">UI</span></a></li>
+          <li><a href="#overview" class="strata-link" aria-current="true"><span data-i18n="nav.overview">Overview &amp; rules</span><span class="strata-tier-code">S1</span></a></li>
+          <li><a href="#token-cascade" class="strata-link"><span data-i18n="nav.tokens">3-tier token cascade</span><span class="strata-tier-code">T1-T3</span></a></li>
+          <li><a href="#surface-depth" class="strata-link"><span data-i18n="nav.elevation">Surface &amp; elevation</span><span class="strata-tier-code">L0-L4</span></a></li>
+          <li><a href="#type-hierarchy" class="strata-link"><span data-i18n="nav.type">Type &amp; contrast</span><span class="strata-tier-code">AA/AAA</span></a></li>
+          <li><a href="#layout-motion" class="strata-link"><span data-i18n="nav.layout">Layout &amp; motion</span><span class="strata-tier-code">Grid</span></a></li>
+          <li><a href="#component-sandbox" class="strata-link"><span data-i18n="nav.components">Components &amp; extension</span><span class="strata-tier-code">UI</span></a></li>
         </ul>
       </nav>
 
       <section class="diff-summary-box" aria-labelledby="diff-box-heading">
-        <h2 id="diff-box-heading" class="diff-summary-title">版本差異追蹤 (v1 / v2)</h2>
-        <p class="diff-summary-meta" id="diff-summary-text">尚未修改原始 Token。點選 Tier 1 色票可直接即時微調並產生 v2 差異。</p>
-        <button type="button" class="btn" id="reset-v1-btn" hidden>還原至 v1 基準</button>
+        <h2 id="diff-box-heading" class="diff-summary-title" data-i18n="diff.title">Version diff (v1 / v2)</h2>
+        <p class="diff-summary-meta" id="diff-summary-text"></p>
+        <button type="button" class="btn" id="reset-v1-btn" hidden data-i18n="diff.reset">Reset to v1 baseline</button>
       </section>
     </aside>
 
@@ -72,9 +73,9 @@
             <p id="board-feels" class="section-desc"></p>
           </div>
           <div class="section-actions">
-            <button type="button" class="pin-btn" data-pin-part="overview">+ 釘選評論</button>
-            <button type="button" class="btn" id="quick-copy-css-btn">複製三層 CSS</button>
-            <button type="button" class="btn" id="quick-copy-design-btn">複製 DESIGN.md</button>
+            <button type="button" class="pin-btn" data-pin-part="overview" data-i18n="pin">+ Pin comment</button>
+            <button type="button" class="btn" id="quick-copy-css-btn" data-i18n="copy.css">Copy 3-tier CSS</button>
+            <button type="button" class="btn" id="quick-copy-design-btn" data-i18n="copy.design">Copy DESIGN.md</button>
           </div>
         </div>
 
@@ -84,25 +85,25 @@
 
         <div class="rules-layout">
           <div data-sb-part="overview/rules">
-            <h2 class="section-h3">量化設計規則 (Quantified Rules)</h2>
+            <h2 class="section-h3" data-i18n="rules.h">Quantified rules</h2>
             <ul class="rule-list" id="rules-list"></ul>
           </div>
           <div class="guardrails-col" data-sb-part="overview/guardrails">
             <div>
-              <h2 class="section-h3">商用字體開源替代 (Font Swaps)</h2>
+              <h2 class="section-h3" data-i18n="swaps.h">Open-source font swaps</h2>
               <table class="swap-table">
                 <thead>
                   <tr>
-                    <th scope="col">來源字體</th>
-                    <th scope="col">開源替代</th>
-                    <th scope="col">授權</th>
+                    <th scope="col" data-i18n="swaps.source">Source font</th>
+                    <th scope="col" data-i18n="swaps.swap">Open replacement</th>
+                    <th scope="col" data-i18n="swaps.license">License</th>
                   </tr>
                 </thead>
                 <tbody id="font-swaps-body"></tbody>
               </table>
             </div>
             <div>
-              <h2 class="section-h3">禁止破壞風格的反模式 (Avoid)</h2>
+              <h2 class="section-h3" data-i18n="avoid.h">Anti-patterns to avoid</h2>
               <ul class="rule-list" id="avoid-list"></ul>
             </div>
           </div>
@@ -113,16 +114,16 @@
       <section id="token-cascade" class="strata-section" data-sb-part="tokens" aria-labelledby="tokens-heading">
         <div class="section-head">
           <div class="section-head-copy">
-            <h2 id="tokens-heading" class="section-h2">三層 Token 級聯架構 (Primitive -> Semantic -> Component)</h2>
-            <p class="section-desc">點選任一節點即可追蹤跨階層相依線；直接調整 Tier 1 色票可即時觀察語意層、元件層與預覽舞台同步連動。</p>
+            <h2 id="tokens-heading" class="section-h2" data-i18n="tokens.h">3-tier token cascade (Primitive -> Semantic -> Component)</h2>
+            <p class="section-desc" data-i18n="tokens.desc">Click any node to trace its dependency lines across tiers. Adjust a Tier 1 swatch and the semantic tier, the component tier and the preview stage follow.</p>
           </div>
           <div class="section-actions">
-            <button type="button" class="pin-btn" data-pin-part="tokens">+ 釘選評論</button>
-            <button type="button" class="btn" id="clear-trace-btn">清除追蹤</button>
+            <button type="button" class="pin-btn" data-pin-part="tokens" data-i18n="pin">+ Pin comment</button>
+            <button type="button" class="btn" id="clear-trace-btn" data-i18n="trace.clear">Clear trace</button>
           </div>
         </div>
 
-        <div class="color-strip" id="color-strip" role="img" aria-label="色彩面積比例條"></div>
+        <div class="color-strip" id="color-strip" role="img" aria-label="Color area share strip" data-i18n-aria="strip.aria"></div>
 
         <div class="cascade-shell" id="cascade-shell">
           <svg class="cascade-svg" id="cascade-svg" aria-hidden="true"></svg>
@@ -153,7 +154,7 @@
         </div>
 
         <div class="lineage-bar" id="lineage-bar" aria-live="polite">
-          <span>點選上方任意 Token 節點檢視完整引用路徑與計算數值。</span>
+          
         </div>
       </section>
 
@@ -161,14 +162,14 @@
       <section id="surface-depth" class="strata-section" data-sb-part="elevation" aria-labelledby="elevation-heading">
         <div class="section-head">
           <div class="section-head-copy">
-            <h2 id="elevation-heading" class="section-h2">表面與深度階層 (Surface &amp; Elevation L0-L4)</h2>
-            <p class="section-desc">以五段明度、1px 邊線與同心圓角數學建立空間層次，避免無章法的陰影疊加。</p>
+            <h2 id="elevation-heading" class="section-h2" data-i18n="elev.h">Surface &amp; elevation (L0-L4)</h2>
+            <p class="section-desc" data-i18n="elev.desc">Five lightness steps, 1px hairlines and a radius per level set the spatial order, instead of shadows stacked without a rule.</p>
           </div>
           <div class="section-actions">
-            <button type="button" class="pin-btn" data-pin-part="elevation">+ 釘選評論</button>
-            <div class="tablist" role="tablist" aria-label="表面檢視模式">
-              <button type="button" class="tab-btn" role="tab" id="tab-exploded" aria-selected="true">3D 拆解視圖</button>
-              <button type="button" class="tab-btn" role="tab" id="tab-plan" aria-selected="false">平面堆疊視圖</button>
+            <button type="button" class="pin-btn" data-pin-part="elevation" data-i18n="pin">+ Pin comment</button>
+            <div class="tablist" role="tablist" aria-label="Surface view mode" data-i18n-aria="elev.tabs.aria">
+              <button type="button" class="tab-btn" role="tab" id="tab-exploded" aria-selected="true" data-i18n="elev.exploded">3D exploded view</button>
+              <button type="button" class="tab-btn" role="tab" id="tab-plan" aria-selected="false" data-i18n="elev.plan">Flat stacked view</button>
             </div>
           </div>
         </div>
@@ -181,10 +182,10 @@
             <table class="elevation-table">
               <thead>
                 <tr>
-                  <th scope="col">層級</th>
-                  <th scope="col">語意表面</th>
-                  <th scope="col">圓角</th>
-                  <th scope="col">Z 軸與用途</th>
+                  <th scope="col" data-i18n="elev.th.level">Level</th>
+                  <th scope="col" data-i18n="elev.th.surface">Semantic surface</th>
+                  <th scope="col" data-i18n="elev.th.radius">Radius</th>
+                  <th scope="col" data-i18n="elev.th.z">Z order &amp; use</th>
                 </tr>
               </thead>
               <tbody id="elevation-table-body"></tbody>
@@ -197,11 +198,11 @@
       <section id="type-hierarchy" class="strata-section" data-sb-part="typography" aria-labelledby="type-heading">
         <div class="section-head">
           <div class="section-head-copy">
-            <h2 id="type-heading" class="section-h2">字體與視覺對比階層 (Type Scale &amp; WCAG Audit)</h2>
-            <p class="section-desc">即時計算每一組字級與語意底色的 WCAG 2.1 對比度，確保閱讀階層與無障礙合規同步成立。</p>
+            <h2 id="type-heading" class="section-h2" data-i18n="type.h">Type scale &amp; contrast (WCAG audit)</h2>
+            <p class="section-desc" data-i18n="type.desc">Computes the WCAG 2.1 contrast of every type size against its semantic background, live, so reading order and accessibility hold together.</p>
           </div>
           <div class="section-actions">
-            <button type="button" class="pin-btn" data-pin-part="typography">+ 釘選評論</button>
+            <button type="button" class="pin-btn" data-pin-part="typography" data-i18n="pin">+ Pin comment</button>
           </div>
         </div>
 
@@ -209,10 +210,10 @@
           <table class="type-ladder">
             <thead>
               <tr>
-                <th scope="col">階層角色</th>
-                <th scope="col">字樣預覽</th>
-                <th scope="col">字級 / 行高 / 字重</th>
-                <th scope="col">即時對比度</th>
+                <th scope="col" data-i18n="type.th.role">Role</th>
+                <th scope="col" data-i18n="type.th.specimen">Specimen</th>
+                <th scope="col" data-i18n="type.th.metrics">Size / line height / weight</th>
+                <th scope="col" data-i18n="type.th.contrast">Live contrast</th>
               </tr>
             </thead>
             <tbody id="type-ladder-body"></tbody>
@@ -224,28 +225,28 @@
       <section id="layout-motion" class="strata-section" data-sb-part="motion" aria-labelledby="layout-motion-heading">
         <div class="section-head">
           <div class="section-head-copy">
-            <h2 id="layout-motion-heading" class="section-h2">版面比例與動態曲線實驗室</h2>
-            <p class="section-desc">以比例紅線規範欄位分配與間距節奏，並以貝茲曲線控制點驗證互動過渡手感。</p>
+            <h2 id="layout-motion-heading" class="section-h2" data-i18n="layout.h">Layout proportion &amp; motion curve lab</h2>
+            <p class="section-desc" data-i18n="layout.desc">A proportion redline sets column shares and spacing rhythm; the Bezier control points show how a transition feels.</p>
           </div>
           <div class="section-actions">
-            <button type="button" class="pin-btn" data-pin-part="motion">+ 釘選評論</button>
-            <button type="button" class="btn" id="toggle-motion-btn" aria-pressed="false">暫停動態</button>
+            <button type="button" class="pin-btn" data-pin-part="motion" data-i18n="pin">+ Pin comment</button>
+            <button type="button" class="btn" id="toggle-motion-btn" aria-pressed="false"></button>
           </div>
         </div>
 
         <div class="dual-lab">
           <div class="lab-block" data-sb-part="motion/layout">
-            <h3 class="section-h3">欄位比例紅線 (Layout Proportion Redline)</h3>
+            <h3 class="section-h3" data-i18n="redline.h">Layout proportion redline</h3>
             <div class="redline-svg-wrap" id="redline-wrap"></div>
             <p class="section-desc" id="layout-metrics-text"></p>
           </div>
 
           <div class="lab-block" data-sb-part="motion/curve">
-            <h3 class="section-h3">動畫曲線與時序 (Cubic-Bezier &amp; Timing)</h3>
+            <h3 class="section-h3" data-i18n="curve.h">Motion curve &amp; timing (cubic-bezier)</h3>
             <div class="motion-svg-wrap">
               <div id="bezier-svg-wrap"></div>
               <div class="motion-track-row">
-                <div class="motion-lane" role="img" aria-label="互動動態節奏預覽">
+                <div class="motion-lane" role="img" aria-label="Motion rhythm preview" data-i18n-aria="lane.aria">
                   <div class="motion-runner" id="motion-runner"></div>
                 </div>
                 <p class="section-desc" id="motion-metrics-text"></p>
@@ -259,11 +260,11 @@
       <section id="component-sandbox" class="strata-section" data-sb-part="components" aria-labelledby="components-heading">
         <div class="section-head">
           <div class="section-head-copy">
-            <h2 id="components-heading" class="section-h2">元件互動狀態與跨場景延伸驗證</h2>
-            <p class="section-desc">左欄驗證核心控制項狀態；右欄是以同一套三層 Token 全新打造的「即時配額與權限抽屜」，證明風格具備泛化能力。</p>
+            <h2 id="components-heading" class="section-h2" data-i18n="comp.h">Component states &amp; generalization check</h2>
+            <p class="section-desc" data-i18n="comp.desc">The left column checks core control states. The right column is a token change approval card, a component the source never had, built from the same three tiers to test whether the style generalizes.</p>
           </div>
           <div class="section-actions">
-            <button type="button" class="pin-btn" data-pin-part="components">+ 釘選評論</button>
+            <button type="button" class="pin-btn" data-pin-part="components" data-i18n="pin">+ Pin comment</button>
           </div>
         </div>
 
@@ -273,43 +274,43 @@
   </div>
 
   <!-- Local-First Review Drawer (Zero Third-Party SaaS Dependency) -->
-  <aside class="review-drawer" id="review-drawer" aria-label="本機審查與評論面板" inert>
+  <aside class="review-drawer" id="review-drawer" aria-label="Local review and comments panel" data-i18n-aria="drawer.aria" inert>
     <div class="drawer-head">
-      <h2 class="section-h3">本機審查面板 (LocalStorage)</h2>
-      <button type="button" class="btn" id="close-drawer-btn" aria-label="關閉審查面板">關閉</button>
+      <h2 class="section-h3" data-i18n="drawer.h">Local review (localStorage)</h2>
+      <button type="button" class="btn" id="close-drawer-btn" aria-label="Close review panel" data-i18n-aria="drawer.close.aria" data-i18n="close">Close</button>
     </div>
     <div class="drawer-body">
-      <p class="section-desc">所有評論與錨點完全儲存在本機瀏覽器，不依賴外部平台。可隨時匯出 Markdown 交給 AI Agent 產生 v2。</p>
+      <p class="section-desc" data-i18n="drawer.desc">Comments and anchors stay in this browser; no outside service is involved. Copy them as Markdown for an agent to produce v2.</p>
 
       <form class="drawer-form" id="review-form">
         <div class="field-group">
-          <label for="review-anchor-select">目標階層錨點 (data-sb-part)</label>
+          <label for="review-anchor-select" data-i18n="review.anchor">Target anchor (data-sb-part)</label>
           <select id="review-anchor-select" class="studio-select">
-            <option value="overview">overview (總覽與規則)</option>
-            <option value="tokens">tokens (三層 Token 級聯)</option>
-            <option value="elevation">elevation (表面與深度 L0-L4)</option>
-            <option value="typography">typography (字體與對比度)</option>
-            <option value="motion">motion (版面與動態曲線)</option>
-            <option value="components">components (元件與延伸驗證)</option>
+            <option value="overview" data-i18n="anchor.overview">overview (overview &amp; rules)</option>
+            <option value="tokens" data-i18n="anchor.tokens">tokens (3-tier token cascade)</option>
+            <option value="elevation" data-i18n="anchor.elevation">elevation (surface &amp; elevation L0-L4)</option>
+            <option value="typography" data-i18n="anchor.typography">typography (type &amp; contrast)</option>
+            <option value="motion" data-i18n="anchor.motion">motion (layout &amp; motion curve)</option>
+            <option value="components" data-i18n="anchor.components">components (components &amp; extension)</option>
           </select>
         </div>
 
         <div class="field-group">
-          <label for="review-author-input">審查者名稱</label>
+          <label for="review-author-input" data-i18n="review.author">Reviewer name</label>
           <input id="review-author-input" class="studio-input" type="text" value="Reviewer" autocomplete="name" required>
         </div>
 
         <div class="field-group">
-          <label for="review-note-input">修改建議 (用於產出 v2)</label>
-          <textarea id="review-note-input" class="studio-textarea" placeholder="例如：把 L2 卡片邊框對比拉高，或將強調色改為深青色..." required></textarea>
+          <label for="review-note-input" data-i18n="review.note">Requested change (for v2)</label>
+          <textarea id="review-note-input" class="studio-textarea" placeholder="e.g. raise the L2 card border contrast, or make the accent a deep teal..." data-i18n-placeholder="review.note.ph" required></textarea>
         </div>
 
-        <button type="submit" class="btn btn-primary">新增本機評論</button>
+        <button type="submit" class="btn btn-primary" data-i18n="review.add">Add local comment</button>
       </form>
 
       <div class="section-actions">
-        <button type="button" class="btn" id="export-review-md-btn">複製 v2 修改指令 (MD)</button>
-        <button type="button" class="btn" id="clear-reviews-btn">清除此風格評論</button>
+        <button type="button" class="btn" id="export-review-md-btn" data-i18n="review.copy">Copy v2 brief (MD)</button>
+        <button type="button" class="btn" id="clear-reviews-btn" data-i18n="review.clear">Clear this board's comments</button>
       </div>
 
       <div id="review-list" aria-live="polite"></div>
@@ -319,21 +320,21 @@
   <!-- Native Modal 1: Export Spec Dialog -->
   <dialog id="export-dialog" class="studio-dialog" closedby="any" aria-labelledby="export-dialog-title">
     <div class="dialog-head">
-      <h1 id="export-dialog-title" class="dialog-h1">匯出階層設計系統規格</h1>
+      <h1 id="export-dialog-title" class="dialog-h1" data-i18n="export.title">Export the hierarchical design system</h1>
       <form method="dialog">
-        <button type="submit" class="btn" aria-label="關閉匯出視窗">關閉</button>
+        <button type="submit" class="btn" aria-label="Close export dialog" data-i18n-aria="export.close.aria" data-i18n="close">Close</button>
       </form>
     </div>
     <div class="dialog-body">
-      <div class="tablist" role="tablist" aria-label="匯出格式">
-        <button type="button" class="tab-btn" role="tab" data-export-tab="css" aria-selected="true">三層 :root CSS</button>
+      <div class="tablist" role="tablist" aria-label="Export format" data-i18n-aria="export.tabs.aria">
+        <button type="button" class="tab-btn" role="tab" data-export-tab="css" aria-selected="true" data-i18n="export.tab.css">3-tier :root CSS</button>
         <button type="button" class="tab-btn" role="tab" data-export-tab="designmd" aria-selected="false">Google DESIGN.md</button>
         <button type="button" class="tab-btn" role="tab" data-export-tab="dtcg" aria-selected="false">W3C DTCG JSON</button>
       </div>
       <pre class="code-output" id="export-code-preview"></pre>
       <div class="section-actions">
-        <button type="button" class="btn btn-primary" id="copy-export-btn" autofocus>複製目前規格</button>
-        <button type="button" class="btn" id="download-export-btn">下載檔案</button>
+        <button type="button" class="btn btn-primary" id="copy-export-btn" autofocus data-i18n="export.copy">Copy this spec</button>
+        <button type="button" class="btn" id="download-export-btn" data-i18n="export.download">Download file</button>
       </div>
     </div>
   </dialog>
@@ -341,37 +342,37 @@
   <!-- Native Modal 2: Measure & Import Dialog -->
   <dialog id="measure-dialog" class="studio-dialog" closedby="any" aria-labelledby="measure-dialog-title">
     <div class="dialog-head">
-      <h1 id="measure-dialog-title" class="dialog-h1">真實 DOM 量測與色票匯入</h1>
+      <h1 id="measure-dialog-title" class="dialog-h1" data-i18n="measure.title">Real DOM measurement &amp; palette import</h1>
       <form method="dialog">
-        <button type="submit" class="btn" aria-label="關閉量測視窗">關閉</button>
+        <button type="submit" class="btn" aria-label="Close measure dialog" data-i18n-aria="measure.close.aria" data-i18n="close">Close</button>
       </form>
     </div>
     <div class="dialog-body">
       <div>
-        <h2 class="section-h3">1. 使用 CLI 以本機 Chrome CDP 量測真實網站 (無需盲猜數值)</h2>
+        <h2 class="section-h3" data-i18n="measure.cli">1. Measure a live site with the CLI and your local Chrome (no guessed values)</h2>
         <pre class="code-output">npx strataboard measure https://example.com measured-board.json
 npx strataboard serve measured-board.json</pre>
       </div>
 
       <div class="field-group">
-        <label for="import-json-file">2. 上傳 strataboard measure 產出的 JSON 檔案</label>
+        <label for="import-json-file" data-i18n="measure.file">2. Upload the JSON that strataboard measure wrote</label>
         <input type="file" id="import-json-file" accept=".json" class="studio-input">
       </div>
 
       <div class="field-group">
-        <label for="import-json-input">或直接貼上 Strataboard JSON 內容</label>
-        <textarea id="import-json-input" class="studio-textarea" placeholder="貼上 Strataboard JSON 內容，點選下方匯入後即可立即建立新風格階層..."></textarea>
+        <label for="import-json-input" data-i18n="measure.paste">Or paste the Strataboard JSON</label>
+        <textarea id="import-json-input" class="studio-textarea" placeholder="Paste the Strataboard JSON, then press Import below..." data-i18n-placeholder="measure.paste.ph"></textarea>
       </div>
 
       <div class="field-group">
-        <label for="import-image-file">3. 或上傳截圖 / 實物照片 (本機 Canvas 量化主色比例，不上傳伺服器)</label>
+        <label for="import-image-file" data-i18n="measure.image">3. Or upload a screenshot or photo (colors are sampled on a local canvas; nothing is uploaded)</label>
         <input type="file" id="import-image-file" accept="image/*" class="studio-input">
       </div>
 
       <p id="import-status-msg" class="section-desc" aria-live="polite"></p>
 
       <div class="section-actions">
-        <button type="button" class="btn btn-primary" id="apply-import-json-btn" autofocus>匯入並套用階層板</button>
+        <button type="button" class="btn btn-primary" id="apply-import-json-btn" autofocus data-i18n="measure.apply">Import and apply board</button>
       </div>
     </div>
   </dialog>

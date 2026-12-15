@@ -22,7 +22,10 @@
 需要 Node 18.3 以上；`measure` 另需本機的 Chrome、Edge 或 Brave。
 
 ```bash
-# 量測真實頁面，產出三層 board
+# 一步完成：丟一個連結，得到 DESIGN.md
+npx strataboard https://example.com
+
+# 或分步進行。量測真實頁面，產出三層 board
 npx strataboard measure https://example.com board.json
 
 # 開啟工作台並載入這份 board
@@ -51,12 +54,13 @@ npx skills add Ray0907/strataboard
 
 | 指令 | 作用 |
 | --- | --- |
+| `strataboard <url> [--out DESIGN.md]` | 量測頁面並直接寫出 `DESIGN.md`（預設檔名 `DESIGN.md`）。這是量測草稿：哪些是量到的、哪些是預設值見下方。要先審查或調整再匯出，請用 `measure`、`serve`、`export`。 |
 | `strataboard measure <url> [output.json]` | 以本機 headless Chrome 透過 DevTools Protocol 載入網址，讀取實際渲染 DOM 的 computed style 與所有 `:root` 自訂屬性（含 `@layer` 內的），寫出 board JSON（預設 `measured-board.json`）。 |
 | `strataboard serve [board.json] [--port 8791]` | 在 `127.0.0.1` 啟動工作台。帶 board 檔時，工作台開啟後從 `/__strataboard/board.json` 載入；每次重新整理都會重讀檔案。 |
 | `strataboard export <board.json> --format css\|designmd\|dtcg [--out <file>]` | 驗證 board 後，印出或寫入指定格式。低於 WCAG AA 的文字配色會在 stderr 警告，匯出照常進行。 |
 | `strataboard --help` | 用法說明。 |
 
-`measure` 量到的是底色、表面色、文字色、邊線色、圓角、字型與標題內文字級。色彩面積比例、陰影、版面欄位、動態曲線與兩列小字級（metadata、code）先給預設值，需要自行調整。量測只取前 1200 個渲染元素，各角色依規則挑選：塗佈面積最大、文字最多、彩度最高。原始量測資料保留在 board 的 `rawDigest`，所有 `:root` 自訂屬性都在 `rawDigest.rootVars`；這些屬性只當證據，不會對應成 token。
+`measure` 量到的是底色、表面色、文字色、邊線色、圓角、字型與標題內文字級。色彩面積比例、陰影、版面欄位、動態曲線與兩列小字級（metadata、code）先給預設值，需要自行調整。量測一律使用淺色配色，不受系統外觀設定影響；只取前 1200 個渲染元素，各角色依規則挑選：塗佈面積最大、文字最多、彩度最高。原始量測資料保留在 board 的 `rawDigest`，所有 `:root` 自訂屬性都在 `rawDigest.rootVars`；這些屬性只當證據，不會對應成 token。
 
 `CHROME_PATH` 指定瀏覽器執行檔。`STRATABOARD_CHROME_FLAGS` 可附加 Chrome 旗標，例如 CI 上的 `--no-sandbox`；這個旗標只用在你信任的頁面。
 
@@ -73,7 +77,7 @@ npx skills add Ray0907/strataboard
 
 - `web/` 內的四軸工作台：純 HTML、CSS 與 ES module，附 7 個精選 preset。
 - 即時編輯 primitive 顏色並顯示 v1/v2 差異；可匯入 board JSON，或在瀏覽器內從圖片取樣色票。
-- `strataboard measure`、`serve`、`export`。
+- `strataboard <url>`、`measure`、`serve`、`export`。
 - 三種匯出：Google `DESIGN.md`、三層 `@layer tokens` CSS、W3C DTCG JSON。
 - 本機審查：評論釘在 `data-sb-part` 錨點，存在 localStorage，可複製成 Markdown。
 - `skills/strataboard/` 內的 agent skill。
@@ -114,7 +118,7 @@ npm run lint:design                 # DESIGN.md：0 errors、0 warnings
 
 不需要安裝任何東西。`web/core.js` 放對比計算、board 驗證與匯出器，瀏覽器與 CLI 共用。
 
-v0.1 的工作台介面為繁體中文。Plus Jakarta Sans 與 JetBrains Mono 以拉丁字集子集放在 `web/fonts/`，採 OFL 授權；其他文字使用系統字型。
+工作台介面預設為英文。語言選單可切換成繁體中文並記住選擇；網址加 `?lang=zh-Hant` 或 `?lang=en` 可覆寫。Plus Jakarta Sans 與 JetBrains Mono 以拉丁字集子集放在 `web/fonts/`，採 OFL 授權；其他文字使用系統字型。
 
 ## 授權
 

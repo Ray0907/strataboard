@@ -2,6 +2,7 @@
 
 import { contrastRatio, resolveTier2Color, wcagLevel } from './core.js';
 import { escapeHtml } from './dom-utils.js';
+import { t } from './i18n.js';
 
 export function renderElevation(els, state, board, onSelectLayer) {
   const canvasHex = resolveTier2Color(board, 'bg-canvas');
@@ -105,12 +106,12 @@ export function renderLayoutAndMotion(els, board) {
   }).join('');
 
   els.redlineWrap.innerHTML = `
-    <svg viewBox="0 0 ${totalW} 164" role="img" aria-label="欄位比例紅線圖">
+    <svg viewBox="0 0 ${totalW} 164" role="img" aria-label="${escapeHtml(t('redline.aria'))}">
       <line x1="16" y1="14" x2="${totalW - 16}" y2="14" stroke="#94A3B8" stroke-dasharray="4 3" stroke-width="1"/>
       ${rects}
     </svg>
   `;
-  els.layoutMetricsText.textContent = `最大寬度 ${board.layout.maxWidth} · 欄間距 ${board.layout.gutter} · 節奏比 ${board.layout.rhythmRatio}`;
+  els.layoutMetricsText.textContent = t('layout.metrics', { maxWidth: board.layout.maxWidth, gutter: board.layout.gutter, rhythm: board.layout.rhythmRatio });
 
   const [x1, y1, x2, y2] = board.tier1.motion.bezier;
   const pad = 28;
@@ -120,7 +121,7 @@ export function renderLayoutAndMotion(els, board) {
   const accent = resolveTier2Color(board, 'accent-primary');
 
   els.bezierSvgWrap.innerHTML = `
-    <svg viewBox="0 0 240 196" role="img" aria-label="貝茲動畫曲線 ${x1}, ${y1}, ${x2}, ${y2}">
+    <svg viewBox="0 0 240 196" role="img" aria-label="${escapeHtml(t('bezier.aria', { points: [x1, y1, x2, y2].join(', ') }))}">
       <rect x="${pad}" y="${pad}" width="${size}" height="${size}" fill="#FFFFFF" stroke="#CFD5E2" stroke-width="1"/>
       <line x1="${pad}" y1="${pad + size}" x2="${pad + size}" y2="${pad}" stroke="#E2E6EE" stroke-dasharray="4 4"/>
       <line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(x1)}" y2="${sy(y1)}" stroke="#94A3B8" stroke-width="1.2"/>
@@ -142,31 +143,31 @@ export function renderComponentSandbox(els, announce) {
   els.componentStage.innerHTML = `
     <div class="sandbox-grid">
       <div class="sandbox-panel" data-sb-part="components/controls">
-        <div class="stage-title">核心控制項狀態 (Tier 3 Token 驅動)</div>
-        <div class="stage-sub">使用 button.primary / panel.surface / tokenNode 變數即時渲染。</div>
+        <div class="stage-title">${t('sandbox.controls.title')}</div>
+        <div class="stage-sub">${t('sandbox.controls.sub')}</div>
         <div class="stage-btn-row">
-          <button type="button" class="stage-btn-primary">主要操作按鈕</button>
-          <button type="button" class="stage-btn-secondary">次要操作按鈕</button>
+          <button type="button" class="stage-btn-primary">${t('sandbox.primary')}</button>
+          <button type="button" class="stage-btn-secondary">${t('sandbox.secondary')}</button>
         </div>
         <div class="field-group">
-          <label for="sandbox-input" style="color: var(--stage-fg-muted); font-size: 13px; font-weight: 600;">語意輸入欄位 (input.field)</label>
+          <label for="sandbox-input" style="color: var(--stage-fg-muted); font-size: 13px; font-weight: 600;">${t('sandbox.input')}</label>
           <input id="sandbox-input" class="stage-input" type="text" value="tier3.button.primary.bg -> accent.primary">
         </div>
       </div>
 
       <div class="sandbox-panel" data-sb-part="components/application">
-        <div class="stage-title">跨場景新元件: Token 變更核准卡</div>
-        <div class="stage-sub">來源畫面中不存在的新元件，證明這套階層規則可自然延伸至新產品模組。</div>
+        <div class="stage-title">${t('sandbox.card.title')}</div>
+        <div class="stage-sub">${t('sandbox.card.sub')}</div>
         <div class="stage-metric-bar">
           <div>
-            <div class="stage-row-title">Release v2.1 權限與對比門檻</div>
+            <div class="stage-row-title">${t('sandbox.card.row')}</div>
             <div class="stage-sub">3 Tiers · 5 Elevation Levels · WCAG AA Verified</div>
           </div>
-          <span class="stage-status" id="sandbox-approval-status">待核准</span>
+          <span class="stage-status" id="sandbox-approval-status">${t('sandbox.pending')}</span>
         </div>
         <div class="stage-btn-row">
-          <button type="button" class="stage-btn-primary" id="sandbox-approve-btn">核准發布 v2.1</button>
-          <button type="button" class="stage-btn-secondary" id="sandbox-reset-btn">重設狀態</button>
+          <button type="button" class="stage-btn-primary" id="sandbox-approve-btn">${t('sandbox.approve')}</button>
+          <button type="button" class="stage-btn-secondary" id="sandbox-reset-btn">${t('sandbox.reset')}</button>
         </div>
       </div>
     </div>
@@ -174,10 +175,10 @@ export function renderComponentSandbox(els, announce) {
 
   const statusEl = document.getElementById('sandbox-approval-status');
   document.getElementById('sandbox-approve-btn')?.addEventListener('click', () => {
-    statusEl.textContent = '已核准';
-    announce('示範元件狀態已更新為已核准');
+    statusEl.textContent = t('sandbox.approved');
+    announce(t('sandbox.announce'));
   });
   document.getElementById('sandbox-reset-btn')?.addEventListener('click', () => {
-    statusEl.textContent = '待核准';
+    statusEl.textContent = t('sandbox.pending');
   });
 }

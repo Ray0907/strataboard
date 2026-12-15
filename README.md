@@ -22,7 +22,10 @@ Open `https://Ray0907.github.io/strataboard/`. The page is static: 7 curated pre
 Needs Node 18.3+ and, for `measure`, a local Chrome, Edge or Brave.
 
 ```bash
-# Measure a live page into a 3-tier board
+# One step: a link in, a DESIGN.md out
+npx strataboard https://example.com
+
+# Or step by step. Measure a live page into a 3-tier board
 npx strataboard measure https://example.com board.json
 
 # Open the workbench with that board loaded
@@ -51,12 +54,13 @@ This installs `skills/strataboard/SKILL.md`, which teaches a coding agent the wo
 
 | Command | What it does |
 | --- | --- |
+| `strataboard <url> [--out DESIGN.md]` | Measures the page and writes its `DESIGN.md` in one step (default `DESIGN.md`). It is a measured draft: see below for what is measured and what is a default. To review or adjust before exporting, use `measure`, `serve` and `export`. |
 | `strataboard measure <url> [output.json]` | Loads the URL in local headless Chrome over the DevTools Protocol. Reads computed styles of the rendered DOM and every `:root` custom property, including those inside `@layer`. Writes a board JSON (default `measured-board.json`). |
 | `strataboard serve [board.json] [--port 8791]` | Serves the workbench on `127.0.0.1`. With a board file, the workbench loads it on open from `/__strataboard/board.json`. The file is re-read on each reload. |
 | `strataboard export <board.json> --format css\|designmd\|dtcg [--out <file>]` | Validates the board, then prints or writes the chosen format. Warns on stderr for each text pairing below WCAG AA; the export still runs. |
 | `strataboard --help` | Usage. |
 
-`measure` gives you measured ground, surface, ink and border colors, radii, font family, and heading and body sizes. Color shares, elevation shadows, layout columns, the motion curve and the two small type rows (metadata, code) start as defaults for you to refine. It samples the first 1200 rendered elements and picks each role by rule: largest painted area, most text, most saturated. The raw evidence is kept in the board under `rawDigest`, including every `:root` custom property in `rawDigest.rootVars`; those properties are evidence and are not mapped to tokens.
+`measure` gives you measured ground, surface, ink and border colors, radii, font family, and heading and body sizes. Color shares, elevation shadows, layout columns, the motion curve and the two small type rows (metadata, code) start as defaults for you to refine. It measures in the light color scheme whatever your system setting, samples the first 1200 rendered elements and picks each role by rule: largest painted area, most text, most saturated. The raw evidence is kept in the board under `rawDigest`, including every `:root` custom property in `rawDigest.rootVars`; those properties are evidence and are not mapped to tokens.
 
 `CHROME_PATH` selects the browser binary. `STRATABOARD_CHROME_FLAGS` adds Chrome flags, for example `--no-sandbox` on CI runners. Use that flag only for pages you trust.
 
@@ -73,7 +77,7 @@ This installs `skills/strataboard/SKILL.md`, which teaches a coding agent the wo
 
 - The four-axis workbench in `web/`: plain HTML, CSS and ES modules, with 7 curated presets.
 - Live editing of primitive colors with a v1/v2 diff, and import of a board JSON or a palette sampled from an image in the browser.
-- `strataboard measure`, `serve` and `export`.
+- `strataboard <url>`, `measure`, `serve` and `export`.
 - Three exports: Google `DESIGN.md`, 3-tier `@layer tokens` CSS, W3C DTCG JSON.
 - Local review: comments on `data-sb-part` anchors, kept in localStorage, copied out as a Markdown brief.
 - The agent skill in `skills/strataboard/`.
@@ -114,7 +118,7 @@ npm run lint:design                 # DESIGN.md: 0 errors, 0 warnings
 
 There is nothing to install. `web/core.js` holds the contrast math, the board validator and the exporters, and is shared by the browser and the CLI.
 
-The workbench interface is in Traditional Chinese in v0.1. Plus Jakarta Sans and JetBrains Mono ship in `web/fonts/` as Latin subsets under the OFL; other scripts use system fonts.
+The workbench interface is in English by default. The language menu switches to Traditional Chinese and remembers the choice; `?lang=zh-Hant` or `?lang=en` in the URL overrides it. Plus Jakarta Sans and JetBrains Mono ship in `web/fonts/` as Latin subsets under the OFL; other scripts use system fonts.
 
 ## License
 

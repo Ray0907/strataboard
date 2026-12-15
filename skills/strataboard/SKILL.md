@@ -17,11 +17,13 @@ Given a live URL, measure it. Never estimate colors, radii or type sizes from me
 npx strataboard measure <url> measured-board.json
 ```
 
+For a first draft in one step, `npx strataboard <url>` measures and writes `DESIGN.md` directly; use the steps below when the result needs review.
+
 This reads computed styles from the rendered DOM and every `:root` custom property, including those declared inside `@layer`. The result is a board JSON. Its `rawDigest` holds the raw evidence: colors by painted area, ink colors by text length, radii, fonts, type samples, and every custom property in `rootVars`. The custom properties are not mapped to tokens; read them and map the ones that matter yourself.
 
 Measured: ground, surface and ink colors, border color, radii, font family, heading and body sizes. Defaults that you must refine by hand: color shares, elevation shadows, layout columns, motion curve. Say which is which when you report.
 
-Given only a screenshot or photo, open the workbench (step 3) and use **量測 / 匯入** to sample its palette locally. Record that those values are sampled, not measured.
+Given only a screenshot or photo, open the workbench (step 3) and use **Measure / Import** to sample its palette locally. Record that those values are sampled, not measured.
 
 ## 2. Shape the four axes
 
@@ -38,7 +40,7 @@ Edit the board JSON until each axis holds.
 npx strataboard serve measured-board.json
 ```
 
-Opens the workbench at `http://127.0.0.1:8791/` with the board loaded. The type table shows the live contrast verdict for each pairing; fix any row marked `Low Contrast` in the JSON and reload. Review comments attach to stable `data-sb-part` anchors and stay in the browser's localStorage. **複製 v2 修改指令 (MD)** copies the open comments as a Markdown brief for the next revision.
+Opens the workbench at `http://127.0.0.1:8791/` with the board loaded. The type table shows the live contrast verdict for each pairing; fix any row marked `Low Contrast` in the JSON and reload. Review comments attach to stable `data-sb-part` anchors and stay in the browser's localStorage. **Copy v2 brief (MD)** copies the open comments as a Markdown brief for the next revision.
 
 ## 4. Export and lint
 

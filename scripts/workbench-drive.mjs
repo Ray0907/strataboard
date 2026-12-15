@@ -82,3 +82,20 @@ export async function driveWorkbench({ accentRef, accentComp, imported }) {
   out.imageAccent = document.documentElement.style.getPropertyValue('--stage-accent-primary');
   return out;
 }
+
+// What language the page is showing: any Chinese left in text or attributes, and two known strings.
+export function probeLanguage() {
+  const cjk = /[一-鿿]/;
+  const text = document.body.textContent.replaceAll('繁體中文', '');
+  const attrs = [...document.querySelectorAll('[aria-label], [placeholder], [title]')]
+    .flatMap((el) => ['aria-label', 'placeholder', 'title'].map((a) => el.getAttribute(a) || ''));
+  return {
+    lang: document.documentElement.lang,
+    title: document.title,
+    cjkText: (text.match(/[^\n]{0,12}[一-鿿]+[^\n]{0,12}/) || [''])[0].trim(),
+    cjkAttr: attrs.find((v) => cjk.test(v)) || '',
+    exportBtn: document.getElementById('open-export-btn').textContent.trim(),
+    diff: document.getElementById('diff-summary-text').textContent,
+    overflowX: document.documentElement.scrollWidth - window.innerWidth
+  };
+}

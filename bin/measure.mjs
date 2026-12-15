@@ -90,7 +90,15 @@ const EXTRACT_SCRIPT = `(() => {
     } catch {}
   }
 
-  const bodyBg = toHex(getComputedStyle(document.body).backgroundColor) || '#FFFFFF';
+  // A transparent body shows the root element, and a transparent root shows the browser canvas.
+  const canvasProbe = document.documentElement.appendChild(document.createElement('div'));
+  canvasProbe.style.backgroundColor = 'Canvas';
+  const canvas = toHex(getComputedStyle(canvasProbe).backgroundColor);
+  canvasProbe.remove();
+  const bodyBg = toHex(getComputedStyle(document.body).backgroundColor)
+    || toHex(getComputedStyle(document.documentElement).backgroundColor)
+    || canvas
+    || '#FFFFFF';
   const bodyFg = toHex(getComputedStyle(document.body).color) || '#111318';
 
   const sortMap = (map, n = 8) => Array.from(map.entries()).sort((a, b) => b[1] - a[1]).slice(0, n);
@@ -246,9 +254,12 @@ export function buildBoard(raw) {
   };
 }
 
-export async function measureUrl(url, outPath) {
+// Measures the page and returns a validated board.
+export async function measureBoard(url) {
   console.error(`Measuring ${url.href} with local headless Chrome...`);
   const raw = await withChromePage(async (send, waitFor) => {
+    // Always the light scheme, so the result does not depend on this machine's appearance setting.
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
     await navigate(send, waitFor, url.href);
     const res = await send('Runtime.evaluate', { expression: EXTRACT_SCRIPT, returnByValue: true });
     if (res.exceptionDetails) throw new Error(res.exceptionDetails.exception?.description || res.exceptionDetails.text);
@@ -258,8 +269,12 @@ export async function measureUrl(url, outPath) {
   const board = buildBoard(raw);
   const problems = validateBoard(board);
   if (problems.length) throw new Error(`Measured board failed validation:\n  ${problems.join('\n  ')}`);
-  writeFileSync(outPath, JSON.stringify(board, null, 2) + '\n', 'utf8');
   const hex = (i) => board.tier1.colors[i].value;
   console.error(`Summary: ground=${hex(0)} surface=${hex(1)} accent=${hex(6)} rootVars=${raw.rootVarCount}`);
+  return board;
+}
+
+export async function measureUrl(url, outPath) {
+  writeFileSync(outPath, JSON.stringify(await measureBoard(url), null, 2) + '\n', 'utf8');
   console.log(outPath);
 }

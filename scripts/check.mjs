@@ -7,11 +7,11 @@ import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { navigate, withChromePage } from '../bin/strataboard.mjs';
 import { EXPORTERS, auditContrast, validateBoard } from '../web/core.js';
 import { PRESETS } from '../web/presets.js';
-import { driveWorkbench } from './workbench-drive.mjs';
+import { driveWorkbench, probeLanguage } from './workbench-drive.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CLI = join(ROOT, 'bin/strataboard.mjs');
@@ -250,6 +250,62 @@ if (useBrowser && !served.error) {
       return page;
     });
   }
+
+  await step('cli: measure finds the ground behind a transparent body, in the light scheme', () => {
+    // The background sits on <html> and <body> is transparent; a dark-scheme override must not apply.
+    const page = join(OUT, 'transparent-body.html');
+    writeFileSync(page, `<!doctype html><title>Transparent Body</title><style>
+      html { background: #F4EFE6; } body { color: #20242C; font-family: Georgia; }
+      @media (prefers-color-scheme: dark) { html { background: #000000; } body { color: #FFFFFF; } }
+    </style><h1>Heading sample</h1><p>Body copy sample for the measurement.</p>`);
+    const out = join(OUT, 'transparent-body.json');
+    const res = cli('measure', pathToFileURL(page).href, out);
+    assert.equal(res.status, 0, res.stderr);
+    const board = JSON.parse(readFileSync(out, 'utf8'));
+    const hex = (id) => board.tier1.colors.find((c) => c.id === id).value;
+    assert.equal(hex('measured-ground'), '#F4EFE6');
+    assert.equal(hex('measured-ink'), '#20242C');
+    return { ground: hex('measured-ground'), ink: hex('measured-ink') };
+  });
+
+  await step('cli: a bare URL writes DESIGN.md in one step', () => {
+    const out = join(OUT, 'from-url.DESIGN.md');
+    const res = cli(served.url, '--out', out);
+    assert.equal(res.status, 0, res.stderr);
+    const md = readFileSync(out, 'utf8');
+    assert.match(md, /^---\nversion: alpha\n/);
+    assert.ok(md.includes('(Measured)'), 'the DESIGN.md comes from the measured board');
+    assert.equal(cli('ftp://example.com').status, 2, 'only http, https and file URLs');
+  });
+
+  await step('workbench language: English by default, Traditional Chinese on request and remembered', async () => {
+    const read = async (send) => (await send('Runtime.evaluate', { returnByValue: true, expression: `(${probeLanguage})()` })).result.value;
+    const r = await withChromePage(async (send, waitFor) => {
+      await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+      await navigate(send, waitFor, served.url);
+      const en = await read(send);
+      await send('Runtime.evaluate', { expression: `(() => { const s = document.getElementById('lang-select'); s.value = 'zh-Hant'; s.dispatchEvent(new Event('change', { bubbles: true })); })()` });
+      const switched = await read(send);
+      await navigate(send, waitFor, served.url);
+      const remembered = await read(send);
+      await navigate(send, waitFor, served.url + '?lang=en');
+      const forced = await read(send);
+      return { en, switched, remembered, forced };
+    });
+    assert.equal(r.en.lang, 'en');
+    assert.equal(r.en.cjkText, '', 'English view still shows Chinese text');
+    assert.equal(r.en.cjkAttr, '', 'English view still has a Chinese attribute');
+    assert.equal(r.en.exportBtn, 'Export spec');
+    assert.ok(!/[一-鿿]/.test(r.en.title));
+    for (const view of [r.switched, r.remembered]) {
+      assert.equal(view.lang, 'zh-Hant');
+      assert.equal(view.exportBtn, '匯出規格');
+      assert.match(view.diff, /[一-鿿]/, 'script-rendered text follows the language');
+      assert.ok(view.overflowX <= 0, `horizontal overflow of ${view.overflowX}px in zh-Hant`);
+    }
+    assert.equal(r.forced.lang, 'en', '?lang= wins over the remembered choice');
+    return { en: r.en.exportBtn, zh: r.switched.exportBtn };
+  });
 
   await step('workbench interactions: trace, edit, diff, export, elevation, review, JSON and image import', async () => {
     const accentRef = FIXTURE.tier2.find((t) => t.id === 'accent-primary').ref;

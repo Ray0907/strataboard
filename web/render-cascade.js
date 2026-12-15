@@ -2,16 +2,17 @@
 
 import { resolveTier1Color, resolveTier2Color } from './core.js';
 import { escapeHtml, normalizeHex } from './dom-utils.js';
+import { t } from './i18n.js';
 
 export function renderOverview(els, board) {
   els.boardTitle.textContent = board.name;
   els.boardFeels.textContent = board.feels;
 
   els.overviewMetaLine.innerHTML = `
-    <span>時代與定位: <strong>${escapeHtml(board.era)}</strong></span>
-    <span>分類: <strong>${escapeHtml(board.category)}</strong></span>
-    <span>數值來源: <strong>${escapeHtml(board.sourceMode)}</strong></span>
-    <span>字級比例: <strong>${escapeHtml(board.typography.ratio)}</strong></span>
+    <span>${t('meta.era')}: <strong>${escapeHtml(board.era)}</strong></span>
+    <span>${t('meta.category')}: <strong>${escapeHtml(board.category)}</strong></span>
+    <span>${t('meta.source')}: <strong>${escapeHtml(board.sourceMode)}</strong></span>
+    <span>${t('meta.ratio')}: <strong>${escapeHtml(board.typography.ratio)}</strong></span>
   `;
 
   els.signatureStage.innerHTML = `
@@ -21,7 +22,7 @@ export function renderOverview(els, board) {
           <div class="stage-title">${escapeHtml(board.signature.title)}</div>
           <div class="stage-sub">${escapeHtml(board.signature.subtitle)}</div>
         </div>
-        <button type="button" class="stage-btn-primary" id="sig-cta-demo">套用三層規格</button>
+        <button type="button" class="stage-btn-primary" id="sig-cta-demo">${t('stage.cta')}</button>
       </div>
       <div class="stage-rows">
         ${board.signature.items.map((item) => `
@@ -141,8 +142,8 @@ export function renderTokenCascade(els, state, board, { onSelect, onTokenEdit })
           <span class="token-sub">${escapeHtml(c.value)} · ${c.share}%</span>
         </span>
       </div>
-      <label class="sr-only" for="pick-${c.id}">調整 ${escapeHtml(c.label)} 色碼</label>
-      <input id="pick-${c.id}" class="primitive-color-input" type="color" value="${normalizeHex(c.value)}" aria-label="調整 ${escapeHtml(c.label)} 色碼">
+      <label class="sr-only" for="pick-${c.id}">${escapeHtml(t('pick.label', { label: c.label }))}</label>
+      <input id="pick-${c.id}" class="primitive-color-input" type="color" value="${normalizeHex(c.value)}">
     `;
 
     const colorInput = wrap.querySelector('input');
@@ -209,7 +210,7 @@ export function renderTokenCascade(els, state, board, { onSelect, onTokenEdit })
   }
 
   if (!state.selectedToken) {
-    els.lineageBar.innerHTML = '<span>點選任意 Tier 1 / Tier 2 / Tier 3 節點可追蹤完整引用線；直接點選 Tier 1 色塊可即時改色並觸發 v2 差異。</span>';
+    els.lineageBar.innerHTML = `<span>${escapeHtml(t('lineage.hint'))}</span>`;
   } else {
     const t1Names = [...linked.t1].map((id) => `--raw-${id} (${resolveTier1Color(board, id)})`).join(', ') || 'none';
     const t2Names = [...linked.t2].join(', ') || 'none';
@@ -223,7 +224,7 @@ export function renderTokenCascade(els, state, board, { onSelect, onTokenEdit })
 export function updateDiffTracker(els, state, board) {
   const orig = state.originals.get(board.id);
   if (!orig) {
-    els.diffSummaryText.textContent = '此為本機新匯入的量測基準 (v1)。';
+    els.diffSummaryText.textContent = t('diff.imported');
     els.resetV1Btn.hidden = true;
     return;
   }
@@ -235,10 +236,10 @@ export function updateDiffTracker(els, state, board) {
     }
   });
   if (diffs.length === 0) {
-    els.diffSummaryText.textContent = '目前與 v1 基準一致。點選 Tier 1 色票可即時調整並追蹤 v2 差異。';
+    els.diffSummaryText.textContent = t('diff.same');
     els.resetV1Btn.hidden = true;
   } else {
-    els.diffSummaryText.textContent = `v2 已變更 ${diffs.length} 項原始 Token: ${diffs.join(' | ')}`;
+    els.diffSummaryText.textContent = t('diff.changed', { count: diffs.length, list: diffs.join(' | ') });
     els.resetV1Btn.hidden = false;
   }
 }

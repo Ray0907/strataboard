@@ -75,7 +75,7 @@ export function extractBoardFromImageFile(file, basePreset) {
       ];
       resolve(base);
     };
-    img.onerror = () => reject(new Error('無法讀取圖片檔案'));
+    img.onerror = () => reject(new Error('Could not read the image file'));
     img.src = url;
   });
 }

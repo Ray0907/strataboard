@@ -1,6 +1,7 @@
 import { PRESETS } from './presets.js';
 import { EXPORTERS, generateDesignMd, generateThreeTierCss, validateBoard } from './core.js';
 import { applyStageVariables, escapeHtml, withViewTransition } from './dom-utils.js';
+import { getLang, initLang, setLang, t } from './i18n.js';
 import { extractBoardFromImageFile } from './image-sampler.js';
 import { drawCascadeLines, getLinkedSets, renderOverview, renderTokenCascade, updateDiffTracker } from './render-cascade.js';
 import { renderComponentSandbox, renderElevation, renderLayoutAndMotion, renderTypography } from './render-axes.js';
@@ -24,6 +25,7 @@ const state = {
 const els = {
   masthead: document.getElementById('masthead'),
   presetSelect: document.getElementById('preset-select'),
+  langSelect: document.getElementById('lang-select'),
   toggleReviewBtn: document.getElementById('toggle-review-btn'),
   reviewCountLabel: document.getElementById('review-count-label'),
   openMeasureBtn: document.getElementById('open-measure-btn'),
@@ -111,9 +113,9 @@ function announce(msg) {
 async function copyText(text, label) {
   try {
     await navigator.clipboard.writeText(text);
-    announce(`已複製 ${label}`);
+    announce(t('copied', { label }));
   } catch {
-    announce('複製失敗，請手動選取內容');
+    announce(t('copy.failed'));
   }
 }
 
@@ -153,7 +155,7 @@ function renderReviews() {
   els.reviewCountLabel.textContent = `(${openCount})`;
 
   if (list.length === 0) {
-    els.reviewList.innerHTML = '<p class="section-desc">目前沒有本機評論。開啟「本機審查」後可點選任一區塊的「+ 釘選評論」。</p>';
+    els.reviewList.innerHTML = `<p class="section-desc">${escapeHtml(t('reviews.empty'))}</p>`;
     return;
   }
 
@@ -168,8 +170,8 @@ function renderReviews() {
       </div>
       <p>${escapeHtml(item.note)}</p>
       <div class="section-actions">
-        <button type="button" class="btn" data-toggle-resolve="${item.id}">${item.resolved ? '重新開啟' : '標記已解決'}</button>
-        <button type="button" class="btn" data-delete-comment="${item.id}">刪除</button>
+        <button type="button" class="btn" data-toggle-resolve="${item.id}">${t(item.resolved ? 'review.reopen' : 'review.resolve')}</button>
+        <button type="button" class="btn" data-delete-comment="${item.id}">${t('review.delete')}</button>
       </div>
     `;
     card.querySelector('[data-jump-part]').addEventListener('click', () => jumpToPart(item.part));
@@ -221,6 +223,13 @@ function renderAll() {
   renderLayoutAndMotion(els, board);
   renderComponentSandbox(els, announce);
   renderReviews();
+  els.toggleMotionBtn.textContent = t(state.motionPaused ? 'motion.resume' : 'motion.pause');
+}
+
+// Shows a confirmation on a button, then returns it to its label in the current language.
+function flash(btn, flashKey, labelKey) {
+  btn.textContent = t(flashKey);
+  setTimeout(() => { btn.textContent = t(labelKey); }, 1500);
 }
 
 function refreshAfterTokenEdit() {
@@ -243,6 +252,11 @@ function bindEvents() {
     drawCascadeLines(els, board, getLinkedSets(board, state.selectedToken), Boolean(state.selectedToken));
   });
 
+  els.langSelect.addEventListener('change', (e) => {
+    setLang(e.target.value);
+    renderAll();
+  });
+
   els.presetSelect.addEventListener('change', (e) => {
     state.activeId = e.target.value;
     state.selectedToken = null;
@@ -262,7 +276,7 @@ function bindEvents() {
       state.presets[idx] = structuredClone(orig);
       state.selectedToken = null;
       withViewTransition(() => renderAll());
-      announce('已還原至 v1 基準 Token');
+      announce(t('reset.done'));
     }
   });
 
@@ -279,7 +293,7 @@ function bindEvents() {
     state.motionPaused = !state.motionPaused;
     document.body.classList.toggle('motion-paused', state.motionPaused);
     els.toggleMotionBtn.setAttribute('aria-pressed', String(state.motionPaused));
-    els.toggleMotionBtn.textContent = state.motionPaused ? '恢復動態' : '暫停動態';
+    els.toggleMotionBtn.textContent = t(state.motionPaused ? 'motion.resume' : 'motion.pause');
   });
 
   const setDrawer = (open) => {
@@ -315,12 +329,12 @@ function bindEvents() {
       author,
       note,
       resolved: false,
-      time: new Date().toLocaleTimeString('zh-Hant', { hour: '2-digit', minute: '2-digit' })
+      time: new Date().toLocaleTimeString(getLang(), { hour: '2-digit', minute: '2-digit' })
     });
     saveReviews();
     els.reviewNoteInput.value = '';
     renderReviews();
-    announce('已新增本機審查評論');
+    announce(t('review.added'));
   });
 
   els.exportReviewMdBtn.addEventListener('click', () => {
@@ -332,9 +346,8 @@ function bindEvents() {
       ...list.map((c) => `- [ ] \`${c.part}\` (${c.author}): ${c.note}`),
       list.length === 0 ? '- (No open review comments)' : ''
     ].join('\n');
-    copyText(md, 'v2 Markdown 修改指令');
-    els.exportReviewMdBtn.textContent = '已複製 MD';
-    setTimeout(() => { els.exportReviewMdBtn.textContent = '複製 v2 修改指令 (MD)'; }, 1500);
+    copyText(md, t('label.brief'));
+    flash(els.exportReviewMdBtn, 'flash.md', 'review.copy');
   });
 
   els.clearReviewsBtn.addEventListener('click', () => {
@@ -344,15 +357,13 @@ function bindEvents() {
   });
 
   els.quickCopyCssBtn.addEventListener('click', () => {
-    copyText(generateThreeTierCss(getActiveBoard()), '三層 :root CSS');
-    els.quickCopyCssBtn.textContent = '已複製 CSS';
-    setTimeout(() => { els.quickCopyCssBtn.textContent = '複製三層 CSS'; }, 1500);
+    copyText(generateThreeTierCss(getActiveBoard()), t('label.css'));
+    flash(els.quickCopyCssBtn, 'flash.css', 'copy.css');
   });
 
   els.quickCopyDesignBtn.addEventListener('click', () => {
     copyText(generateDesignMd(getActiveBoard()), 'Google DESIGN.md');
-    els.quickCopyDesignBtn.textContent = '已複製 DESIGN.md';
-    setTimeout(() => { els.quickCopyDesignBtn.textContent = '複製 DESIGN.md'; }, 1500);
+    flash(els.quickCopyDesignBtn, 'flash.design', 'copy.design');
   });
 
   els.openExportBtn.addEventListener('click', () => {
@@ -372,8 +383,7 @@ function bindEvents() {
 
   els.copyExportBtn.addEventListener('click', () => {
     copyText(els.exportCodePreview.textContent, state.exportTab);
-    els.copyExportBtn.textContent = '已複製';
-    setTimeout(() => { els.copyExportBtn.textContent = '複製目前規格'; }, 1400);
+    flash(els.copyExportBtn, 'flash.copied', 'export.copy');
   });
 
   els.downloadExportBtn.addEventListener('click', () => {
@@ -396,7 +406,7 @@ function bindEvents() {
     const file = e.target.files?.[0];
     if (!file) return;
     els.importJsonInput.value = await file.text();
-    els.importStatusMsg.textContent = `已載入 ${file.name}，請點選「匯入並套用階層板」。`;
+    els.importStatusMsg.textContent = t('import.fileLoaded', { name: file.name });
   });
 
   els.applyImportJsonBtn.addEventListener('click', () => {
@@ -405,9 +415,9 @@ function bindEvents() {
       adoptBoard(parsed);
       els.measureDialog.close();
       withViewTransition(() => renderAll());
-      announce(`已匯入 ${parsed.name}`);
+      announce(t('import.done', { name: parsed.name }));
     } catch (err) {
-      els.importStatusMsg.textContent = `匯入失敗: ${err.message}`;
+      els.importStatusMsg.textContent = t('import.failed', { message: err.message });
     }
   });
 
@@ -415,14 +425,14 @@ function bindEvents() {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      els.importStatusMsg.textContent = '正在本機分析圖片主色比例...';
+      els.importStatusMsg.textContent = t('image.working');
       const board = await extractBoardFromImageFile(file, PRESETS[0]);
       adoptBoard(board);
       els.measureDialog.close();
       withViewTransition(() => renderAll());
-      announce(`已由圖片建立階層板 ${board.name}`);
+      announce(t('image.done', { name: board.name }));
     } catch (err) {
-      els.importStatusMsg.textContent = err.message;
+      els.importStatusMsg.textContent = t('import.failed', { message: err.message });
     }
   });
 
@@ -451,6 +461,8 @@ function bindEvents() {
   }
 }
 
+initLang();
+els.langSelect.value = getLang();
 bindEvents();
 renderAll();
 
@@ -465,7 +477,7 @@ if (servedBoardUrl) {
     .then((board) => {
       adoptBoard(board);
       renderAll();
-      announce(`已載入 ${board.name}`);
+      announce(t('served.loaded', { name: board.name }));
     })
-    .catch((err) => announce(`無法載入 ${servedBoardUrl}: ${err.message}`));
+    .catch((err) => announce(t('served.failed', { url: servedBoardUrl, message: err.message })));
 }

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { EXPORTERS, auditContrast, validateBoard } from '../web/core.js';
 import { findChrome, navigate, withChromePage } from './chrome.mjs';
-import { buildBoard, measureUrl } from './measure.mjs';
+import { buildBoard, measureBoard, measureUrl } from './measure.mjs';
 
 export { buildBoard, findChrome, navigate, withChromePage };
 
@@ -18,6 +18,10 @@ const BOARD_ROUTE = '/__strataboard/board.json';
 const HELP = `strataboard: local-first hierarchical design language workbench
 
 Usage:
+  strataboard <url> [--out DESIGN.md]
+      Measure the page and write its DESIGN.md in one step. The colors, radii, font and
+      type sizes are measured; the rest starts as defaults. Use measure, then serve, to refine.
+
   strataboard measure <url> [output.json]
       Measure a live page with local headless Chrome (CDP): computed styles of the
       rendered DOM plus :root custom properties, including those inside @layer.
@@ -40,9 +44,7 @@ Environment:
 
 class UsageError extends Error {}
 
-async function measure(positionals) {
-  const [target, outPath = 'measured-board.json'] = positionals;
-  if (!target) throw new UsageError('measure needs a URL: strataboard measure <url> [output.json]');
+function parseUrl(target) {
   let url;
   try {
     url = new URL(target);
@@ -50,7 +52,26 @@ async function measure(positionals) {
     throw new UsageError(`Not a valid URL: ${target}`);
   }
   if (!['http:', 'https:', 'file:'].includes(url.protocol)) throw new UsageError(`Unsupported URL scheme: ${url.protocol}`);
-  await measureUrl(url, outPath);
+  return url;
+}
+
+async function measure(positionals) {
+  const [target, outPath = 'measured-board.json'] = positionals;
+  if (!target) throw new UsageError('measure needs a URL: strataboard measure <url> [output.json]');
+  await measureUrl(parseUrl(target), outPath);
+}
+
+function warnLowContrast(board) {
+  for (const p of auditContrast(board)) {
+    if (p.level === 'fail') console.error(`Warning: ${p.label} (${p.fgRef} on ${p.bgRef}) is ${p.ratio.toFixed(2)}:1, below WCAG AA.`);
+  }
+}
+
+async function designMdFromUrl(target, { out = 'DESIGN.md' }) {
+  const board = await measureBoard(parseUrl(target));
+  warnLowContrast(board);
+  writeFileSync(out, EXPORTERS.designmd.generate(board), 'utf8');
+  console.error(`Wrote ${out}`);
 }
 
 function loadBoard(path) {
@@ -71,9 +92,7 @@ function exportBoard(positionals, { format, out }) {
   const exporter = Object.hasOwn(EXPORTERS, format ?? '') ? EXPORTERS[format] : null;
   if (!exporter) throw new UsageError(`--format must be one of: ${Object.keys(EXPORTERS).join(', ')}`);
   const board = loadBoard(path);
-  for (const p of auditContrast(board)) {
-    if (p.level === 'fail') console.error(`Warning: ${p.label} (${p.fgRef} on ${p.bgRef}) is ${p.ratio.toFixed(2)}:1, below WCAG AA.`);
-  }
+  warnLowContrast(board);
   const text = exporter.generate(board);
   if (out) {
     writeFileSync(out, text, 'utf8');
@@ -156,6 +175,7 @@ async function main(argv) {
   if (values.help || command === 'help') return process.stdout.write(HELP);
   if (command === 'measure') return measure(rest);
   if (command === 'serve') return serve(rest, values);
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(command ?? '')) return designMdFromUrl(command, values);
   if (command === 'export') return exportBoard(rest, values);
   throw new UsageError(command ? `Unknown command: ${command}` : 'Missing command.');
 }
